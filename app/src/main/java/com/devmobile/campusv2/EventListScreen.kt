@@ -19,7 +19,11 @@ private const val TAG = "Campus"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EventListScreen(events: List<Event>) {
+fun EventListScreen(
+    events: List<Event>,
+    favoriteIds: Set<Int>,
+    onFavoriteToggle: (Int) -> Unit
+) {
 
     // État de la recherche
     val searchState = rememberSaveable {
@@ -34,11 +38,6 @@ fun EventListScreen(events: List<Event>) {
     // Catégorie sélectionnée
     var selectedCategory by rememberSaveable {
         mutableStateOf<String?>(null)
-    }
-
-    // Identifiants des événements favoris
-    var favoriteIds by rememberSaveable {
-        mutableStateOf(emptyList<Int>())
     }
 
     // Filtrage par titre et catégorie
@@ -63,7 +62,7 @@ fun EventListScreen(events: List<Event>) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
-            // Recherche et nombre de résultats
+            // Recherche
             item {
                 SearchField(state = searchState)
                 Text("${filteredEvents.size} résultats")
@@ -90,7 +89,7 @@ fun EventListScreen(events: List<Event>) {
                 )
             }
 
-            // Liste des événements filtrés
+            // Liste des événements
             items(
                 items = filteredEvents,
                 key = { event -> event.id }
@@ -100,12 +99,7 @@ fun EventListScreen(events: List<Event>) {
                     event = event,
                     isFavorite = event.id in favoriteIds,
                     onFavoriteClick = {
-                        favoriteIds =
-                            if (event.id in favoriteIds) {
-                                favoriteIds - event.id
-                            } else {
-                                favoriteIds + event.id
-                            }
+                        onFavoriteToggle(event.id)
                     },
                     onClick = {
                         Log.d(TAG, "Clic sur événement ${event.id}")
@@ -120,11 +114,16 @@ fun EventListScreen(events: List<Event>) {
     }
 }
 
+// Preview avec un état de favoris vide
 @Preview(showBackground = true, name = "Catalogue clair")
 @Composable
 fun EventListLightPreview() {
     MyApplicationTheme {
-        EventListScreen(events = events)
+        EventListScreen(
+            events = sampleEvents,
+            favoriteIds = emptySet(),
+            onFavoriteToggle = {}
+        )
     }
 }
 
@@ -136,6 +135,10 @@ fun EventListLightPreview() {
 @Composable
 fun EventListDarkPreview() {
     MyApplicationTheme(darkTheme = true) {
-        EventListScreen(events = events)
+        EventListScreen(
+            events = sampleEvents,
+            favoriteIds = emptySet(),
+            onFavoriteToggle = {}
+        )
     }
 }
