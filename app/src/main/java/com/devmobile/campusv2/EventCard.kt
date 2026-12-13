@@ -1,80 +1,53 @@
+
 package com.devmobile.campusv2
-import androidx.compose.ui.res.pluralStringResource
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.res.stringResource
-//preview
-import androidx.compose.ui.tooling.preview.Preview
+
 @Composable
 fun EventCard(
     event: Event,
+    isFavorite: Boolean,
+    onFavoriteClick: () -> Unit,
     onClick: () -> Unit,
     onBook: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
-        onClick = onClick,
-        modifier = modifier
+        modifier = modifier,
+        onClick = onClick
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-
             Text(
                 text = event.title,
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleLarge
             )
 
-            Text(
-                text = event.category,
-                style = MaterialTheme.typography.bodyMedium
-            )
+            Text("Catégorie : ${event.category}")
+            Text("Lieu : ${event.location ?: "À confirmer"}")
+            Text("Places disponibles : ${event.capacity}")
 
-            Text(
-                text = event.location ?: stringResource(R.string.location_unknown)
-            )
-
-            Text(
-                pluralStringResource(
-                    R.plurals.available_places,
-                    event.capacity,
-                    event.capacity
-                )
-            )
-
-            Button(
-                onClick = onBook,
-                enabled = event.capacity > 0,
-                modifier = Modifier.fillMaxWidth()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(stringResource(R.string.book))
+                TextButton(onClick = onFavoriteClick) {
+                    Text(if (isFavorite) "★ Favori" else "☆ Ajouter aux favoris")
+                }
+
+                Button(
+                    onClick = onBook,
+                    enabled = event.capacity > 0
+                ) {
+                    Text("Réserver")
+                }
             }
         }
     }
-
-
-
 }
-@Preview(showBackground = true)
-@Composable
-fun EventCardPreview() {
-    EventCard(
-        event = Event(
-            id = 2,
-            title = "Tournoi de football",
-            category = "Sport",
-            location = "Stade universitaire",
-            capacity = 0 ,
-            description = "descrpion"
-        ),
-        onClick = {},
-        onBook = {}
-    )
-}
-
